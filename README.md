@@ -241,23 +241,100 @@ docker compose --env-file .env.airflow -f docker-compose.airflow.yml down
 ```
 
 This stops the local Airflow services without changing the existing AWS application deployment. Persistent Airflow metadata is retained unless its Docker volume is explicitly removed.
+## ☁️ AWS Deployment & Infrastructure Evidence
 
-## ☁️ AWS Deployment
+The AI Task Management System is deployed on Amazon Web Services (AWS) using containerized frontend and backend services.
 
-The application is deployed using:
+### Cloud Infrastructure
 
-- **Amazon ECS Fargate:** Runs the frontend and backend containers.
-- **Amazon ECR:** Stores Docker container images.
-- **Application Load Balancer:** Routes incoming traffic to the appropriate ECS service.
-- **CloudWatch Logs:** Supports container log monitoring.
+| AWS Service | Purpose |
+|---|---|
+| Amazon ECS Fargate | Runs the frontend and backend containers |
+| Amazon ECR | Stores Docker container images |
+| Application Load Balancer | Routes incoming application traffic |
+| Amazon EC2 Security Groups | Controls network traffic |
+| Amazon RDS PostgreSQL | Relational database for application data |
+| Amazon CloudWatch | Container log monitoring |
+| Amazon VPC | Provides network isolation and infrastructure connectivity |
 
-The deployment architecture and sanitized ECS task definition examples are available in the repository.
+### 1. Amazon ECS – Container Orchestration
 
-Apache Airflow currently runs locally through Docker Compose and is separate from the AWS-hosted application.
+Amazon ECS with AWS Fargate is used to run the containerized application services.
 
-## 📈 Scalability Considerations
+**ECS Cluster**
 
-The system design includes considerations for supporting approximately 150 concurrent users through resource allocation, service separation, and infrastructure scaling.
+![ECS Cluster](Screenshots/Aws_deployment/AWS_ECS_01.png)
+
+**ECS Services**
+
+![ECS Services](Screenshots/Aws_deployment/AWS_ECS_Service.png)
+
+### 2. Amazon ECR – Container Registry
+
+Amazon Elastic Container Registry stores the Docker images used by the application.
+
+![Amazon ECR](Screenshots/Aws_deployment/AWS_ECR_Services.png)
+
+### 3. Application Load Balancer
+
+The Application Load Balancer distributes incoming application traffic to the configured ECS services.
+
+**Load Balancer Configuration**
+
+![Application Load Balancer](Screenshots/Aws_deployment/AWS_Load_balancer.png)
+
+**Listener Configuration**
+
+![ALB Listener](Screenshots/Aws_deployment/ALB_Listener.png)
+
+**Target Groups**
+
+![ECS Target Groups](Screenshots/Aws_deployment/AWS_EC2_target_groups.png)
+
+### 4. Amazon RDS – PostgreSQL
+
+Amazon RDS PostgreSQL provides relational database hosting for the application.
+
+**Database Configuration**
+
+![RDS PostgreSQL](Screenshots/Aws_deployment/AWS_RDS_Postgresql.png)
+
+**Database Connectivity and Security**
+
+![RDS Connectivity](Screenshots/Aws_deployment/AWS_RDS_Connectivity.png)
+
+### 5. Amazon CloudWatch – Application Monitoring
+
+CloudWatch Logs provides centralized visibility into application container logs.
+
+![CloudWatch](Screenshots/Aws_deployment/AWS_Cloudwatch.png)
+
+### 6. Amazon VPC – Network Infrastructure
+
+Amazon VPC provides the networking environment for the application infrastructure.
+
+![VPC Configuration](Screenshots/Aws_deployment/AWS_Vpc.png)
+
+**Security Groups**
+
+Security groups control network traffic between the application components and database.
+
+![EC2 Security Groups](Screenshots/Aws_deployment/AWS_EC2_Security_Groups.png)
+
+### Deployment Architecture
+
+- Frontend: Streamlit container.
+- Backend: FastAPI container.
+- Container orchestration: Amazon ECS Fargate.
+- Container registry: Amazon ECR.
+- Traffic routing: Application Load Balancer.
+- Database: Amazon RDS PostgreSQL.
+- Logging: Amazon CloudWatch.
+- Networking: Amazon VPC and Security Groups.
+
+Apache Airflow is deployed separately for local ELT pipeline orchestration using Docker Compose.
+
+The screenshots above document the AWS infrastructure associated with this project.
 
 **Note:** This is a proposed capacity target, not a result of completed 150-user load testing.
 
